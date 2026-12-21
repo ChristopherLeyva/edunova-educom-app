@@ -11,7 +11,7 @@ absence justifications.
 ## My role
 
 Main developer of the app and of its backend, the
-[Notifications microservice](https://github.com/ChristopherLeyva/edunova-notifications-service). Project lead of EduNova.
+[Notifications microservice](https://github.com/ChristopherLeyva/edunova-notifications-service), as one of eight members of the EduNova team.
 
 ## Tech stack
 
