@@ -1,0 +1,44 @@
+image: node:24-bookworm
+
+stages:
+  - test
+  - build
+
+variables:
+  EXPO_NO_TELEMETRY: '1'
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+verify:
+  stage: test
+  script:
+    - npm ci
+    - npm run check
+    - npm test
+    - npx expo install --check
+
+android-debug:
+  stage: build
+  variables:
+    ANDROID_HOME: "$CI_PROJECT_DIR/.android-sdk"
+    GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle-ci"
+  script:
+    - apt-get update -qq
+    - apt-get install -y -qq openjdk-17-jdk-headless unzip
+    - mkdir -p "$ANDROID_HOME/cmdline-tools"
+    - curl --fail --silent --show-error --location https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip -o /tmp/educom-android-tools.zip
+    - unzip -q /tmp/educom-android-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+    - mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+    - printf "y\n%.0s" {1..100} > /tmp/educom-sdk-licenses.txt
+    - '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses < /tmp/educom-sdk-licenses.txt'
+    - '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1"'
+    - npm ci
+    - npx expo prebuild --platform android --no-install
+    - cd android
+    - ./gradlew :app:assembleDebug --no-daemon
